@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Football plus | مدیریت لیگ</title>
+  <style>
+    :root {
+      --bg: #0b1110;
+      --panel: #111b18;
+      --panel-2: #17231f;
+      --line: #293832;
+      --text: #f3f7f4;
+      --muted: #9aaba2;
+      --green: #b9f36b;
+      --green-dark: #263b1b;
+      --red: #ff7474;
+      --gold: #f4ca68;
+      --radius: 18px;
+      color-scheme: dark;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse at 90% 0%, #203225 0, transparent 36%),
+        radial-gradient(ellipse at 0% 70%, #142721 0, transparent 32%),
+        var(--bg);
+      color: var(--text);
+      font-family: Tahoma, Arial, sans-serif;
+    }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    .shell { max-width: 1200px; margin: auto; padding: 24px; }
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 18px; margin-bottom: 22px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark {
+      width: 48px; height: 48px; display: grid; place-items: center;
+      border-radius: 15px; background: var(--green); color: #14200d;
+      font-size: 24px; font-weight: 900; box-shadow: 0 8px 30px #b9f36b33;
+    }
+    h1 { font-size: 22px; margin: 0; letter-spacing: -.5px; }
+    .subtitle { color: var(--muted); font-size: 12px; margin-top: 5px; }
+    .user-box {
+      display: flex; align-items: center; gap: 8px; padding: 7px;
+      border: 1px solid var(--line); border-radius: 14px; background: #111b18dd;
+    }
+    .user-box input { width: 150px; }
+    input, select {
+      background: #0d1512; border: 1px solid var(--line); color: var(--text);
+      border-radius: 10px; padding: 10px 12px; outline: none; min-width: 0;
+    }
+    input:focus, select:focus { border-color: var(--green); }
+    .btn {
+      border: 0; border-radius: 11px; padding: 10px 14px;
+      background: var(--green); color: #16200f; font-weight: 800;
+      transition: .18s transform, .18s opacity;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn.secondary { background: #23332c; border: 1px solid var(--line); color: var(--text); }
+    .btn.danger { background: #482525; color: #ffdede; }
+    .btn.small { padding: 7px 10px; font-size: 12px; }
+    .hero {
+      position: relative; overflow: hidden; padding: 28px;
+      background: linear-gradient(115deg, #203a27, #16251e 58%, #17201c);
+      border: 1px solid #354c37; border-radius: 24px;
+      display: grid; grid-template-columns: 1.35fr .65fr; gap: 20px;
+    }
+    .hero:after {
+      content: "⚽"; position: absolute; left: 5%; top: -35px;
+      font-size: 180px; opacity: .055; transform: rotate(-20deg); pointer-events: none;
+    }
+    .eyebrow { color: var(--green); font-size: 12px; font-weight: 800; }
+    .hero h2 { font-size: clamp(25px, 4vw, 40px); margin: 12px 0; }
+    .hero p { color: #c2d0c6; max-width: 560px; line-height: 1.9; margin: 0; }
+    .timer-card {
+      align-self: center; justify-self: end; width: min(100%, 270px);
+      padding: 18px; border: 1px solid #56734b; background: #0c1710aa;
+      border-radius: 18px; position: relative; z-index: 1;
+    }
+    .timer-label { color: var(--muted); font-size: 12px; }
+    .timer { color: var(--green); font-size: 27px; font-weight: 900; direction: ltr; text-align: right; margin: 8px 0; }
+    .timer-note { font-size: 11px; color: var(--muted); }
+    .stats {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 16px 0 20px;
+    }
+    .stat, .card {
+      border: 1px solid var(--line); background: #111a17e8;
+      border-radius: var(--radius);
+    }
+    .stat { padding: 16px; }
+    .stat-label { color: var(--muted); font-size: 12px; }
+    .stat-value { margin-top: 8px; font-size: 21px; font-weight: 900; }
+    .stat-value small { font-size: 12px; color: var(--muted); font-weight: 500; }
+    nav {
+      display: flex; gap: 8px; overflow-x: auto; padding: 5px;
+      border: 1px solid var(--line); background: #0f1714; border-radius: 15px;
+      margin-bottom: 16px;
+    }
+    .tab {
+      white-space: nowrap; background: transparent; color: var(--muted);
+      border: 0; border-radius: 10px; padding: 11px 15px;
+    }
+    .tab.active { background: #24352b; color: var(--green); font-weight: 800; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .card { padding: 18px; margin-bottom: 14px; }
+    .section-head {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 12px; margin-bottom: 15px;
+    }
+    .section-head h3 { margin: 0; font-size: 17px; }
+    .muted { color: var(--muted); font-size: 12px; }
+    .league-block { margin-bottom: 14px; }
+    .league-title {
+      display: flex; align-items: center; gap: 9px; color: var(--green);
+      font-size: 14px; font-weight: 800; margin: 5px 0 10px;
+    }
+    .league-title:after { content: ""; height: 1px; flex: 1; background: var(--line); }
+    .team-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; }
+    .team {
+      display: flex; align-items: center; gap: 10px; min-width: 0;
+      border: 1px solid var(--line); background: #121d19; border-radius: 13px;
+      padding: 11px; transition: .2s;
+    }
+    .team:hover { border-color: #50654d; transform: translateY(-1px); }
+    .team.taken { border-color: #557a39; background: #182719; }
+    .team.closed { opacity: .62; }
+    .crest {
+      width: 35px; height: 35px; flex: 0 0 35px; display: grid; place-items: center;
+      border-radius: 11px; background: linear-gradient(145deg, #344a39, #1c2d23);
+      color: var(--green); font-weight: 900; font-size: 11px;
+    }
+    .team-info { min-width: 0; flex: 1; }
+    .team-name { font-size: 12px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .team-owner { color: var(--muted); font-size: 10px; margin-top: 5px; }
+    .check { color: var(--green); font-size: 17px; font-weight: 900; }
+    .crossed .team-name { text-decoration: line-through; }
+    .badge {
+      display: inline-block; font-size: 10px; border-radius: 20px; padding: 5px 8px;
+      background: #26332d; color: #c4d2c9;
+    }
+    .badge.open { color: var(--green); background: #25351e; }
+    .badge.closed { color: #ffb4b4; background: #382525; }
+    .notice {
+      padding: 13px 15px; background: #17231e; border: 1px solid var(--line);
+      border-radius: 13px; color: #c6d4ca; font-size: 12px; line-height: 1.8;
+    }
+    .table-wrap { overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; min-width: 580px; }
+    th, td { text-align: right; padding: 12px 10px; border-bottom: 1px solid #25322d; font-size: 12px; }
+    th { color: var(--muted); font-weight: 600; }
+    tr:last-child td { border-bottom: 0; }
+    .rank { color: var(--green); font-weight: 900; width: 35px; }
+    .score { direction: ltr; text-align: center; font-weight: 900; white-space: nowrap; }
+    .fixture {
+      display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+      gap: 12px; padding: 13px 4px; border-bottom: 1px solid #25322d;
+    }
+    .fixture:last-child { border-bottom: 0; }
+    .fixture-team { font-size: 12px; font-weight: 700; }
+    .fixture-team:last-child { text-align: left; }
+    .result { color: var(--green); font-weight: 900; min-width: 65px; text-align: center; direction: ltr; }
+    .form-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .field { display: flex; flex-direction: column; gap: 7px; }
+    .field label { color: var(--muted); font-size: 11px; }
+    .requests { display: grid; gap: 10px; }
+    .request {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      padding: 13px; border: 1px solid var(--line); border-radius: 13px; background: #121c18;
+    }
+    .request-title { font-size: 13px; font-weight: 800; }
+    .request-meta { color: var(--muted); font-size: 11px; margin-top: 6px; line-height: 1.7; }
+    .request-actions { display: flex; gap: 7px; flex-wrap: wrap; }
+    .empty { text-align: center; color: var(--muted); padding: 28px 10px; font-size: 13px; }
+    .admin-lock { display: flex; gap: 8px; max-width: 420px; }
+    .admin-lock input { flex: 1; }
+    .admin-content { display: none; }
+    .footer { text-align: center; padding: 24px 8px 5px; color: #718078; font-size: 11px; line-height: 1.8; }
+    .toast {
+      position: fixed; bottom: 20px; left: 20px; z-index: 10;
+      padding: 12px 16px; border: 1px solid #51694c; border-radius: 12px;
+      background: #1c2b20; color: var(--text); font-size: 13px;
+      opacity: 0; transform: translateY(10px); pointer-events: none; transition: .25s;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    @media (max-width: 800px) {
+      .team-grid { grid-template-columns: repeat(2, 1fr); }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .hero { grid-template-columns: 1fr; }
+      .timer-card { justify-self: stretch; width: 100%; }
+      .form-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 520px) {
+      .shell { padding: 14px; }
+      header { align-items: flex-start; flex-direction: column; }
+      .user-box { width: 100%; }
+      .user-box input { flex: 1; width: auto; }
+      .team-grid { grid-template-columns: 1fr 1fr; gap: 7px; }
+      .team { padding: 8px; }
+      .crest { width: 31px; height: 31px; flex-basis: 31px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .request { align-items: flex-start; flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <div class="brand">
+        <div class="brand-mark">⚽</div>
+        <div>
+          <h1>Football plus</h1>
+          <div class="subtitle">مدیریت تیم‌ها، نقل‌وانتقالات و مسابقات</div>
+        </div>
+      </div>
+      <div class="user-box">
+        <input id="userName" maxlength="24" placeholder="نام مدیر تیم را وارد کنید">
+        <button class="btn small" id="saveName">ثبت نام</button>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div>
+        <div class="eyebrow">لیگ اختصاصی شما</div>
+        <h2>تیمت را انتخاب کن.<br>برای قهرمانی بجنگ.</h2>
+        <p>تیم‌های چهار لیگ بزرگ اروپا در دسترس هستند. انتخاب تیم تا ۴۸ ساعت پس از شروع این نسخه باز می‌ماند و پس از پایان مهلت، تیم‌های انتخاب‌نشده خط می‌خورند.</p>
+      </div>
+      <div class="timer-card">
+        <div class="timer-label">زمان باقی‌مانده برای انتخاب تیم</div>
+        <div class="timer" id="timer">۴۸:۰۰:۰۰</div>
+        <div class="timer-note" id="timerNote">مهلت انتخاب تیم فعال است</div>
+      </div>
+    </section>
+
+    <section class="stats">
+      <div class="stat"><div class="stat-label">بودجه اولیه هر مدیر</div><div class="stat-value">۱.۵ <small>میلیارد</small></div></div>
+      <div class="stat"><div class="stat-label">تیم‌های حاضر</div><div class="stat-value" id="teamCount">۲۰</div></div>
+      <div class="stat"><div class="stat-label">تیم‌های انتخاب‌شده</div><div class="stat-value" id="takenCount">۰</div></div>
+      <div class="stat"><div class="stat-label">تیم شما</div><div class="stat-value" id="myTeam">—</div></div>
+    </section>
+
+    <nav>
+      <button class="tab active" data-tab="teams">انتخاب تیم</button>
+      <button class="tab" data-tab="table">جدول لیگ</button>
+      <button class="tab" data-tab="matches">بازی‌ها</button>
+      <button class="tab" data-tab="transfers">نقل‌وانتقالات</button>
+      <button class="tab" data-tab="admin">مدیریت</button>
+    </nav>
+
+    <section class="panel active" id="panel-teams">
+      <div class="card">
+        <div class="section-head">
+          <h3>تیم‌های قابل انتخاب</h3>
+          <span class="badge open" id="selectionBadge">انتخاب باز است</span>
+        </div>
+        <div class="notice" style="margin-bottom:16px">
+          برای انتخاب تیم، ابتدا نام مدیر را در بالای صفحه ثبت کنید. هر مدیر می‌تواند یک تیم انتخاب کند؛ با انتخاب تیم، تیک کنار آن نمایش داده می‌شود.
+        </div>
+        <div id="teamLists"></div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-table">
+      <div class="card">
+        <div class="section-head"><h3>جدول رده‌بندی</h3><span class="muted">بر اساس نتایج ثبت‌شده</span></div>
+        <div class="table-wrap" id="standings"></div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-matches">
+      <div class="card">
+        <div class="section-head"><h3>برنامه و نتایج بازی‌ها</h3><span class="badge">هفته اول</span></div>
+        <div class="notice" style="margin-bottom:12px">نتیجه‌ی مسابقه‌ها را مدیر از بخش «مدیریت» وارد می‌کند. تا پیش از ثبت نتیجه، بازی با خط تیره نمایش داده می‌شود.</div>
+        <div id="matchesList"></div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-transfers">
+      <div class="card">
+        <div class="section-head"><h3>ثبت درخواست خرید بازیکن</h3><span class="muted">درخواست برای مدیر تیم مقصد ارسال می‌شود</span></div>
+        <div class="notice" style="margin-bottom:14px">درخواست خرید بازیکن در این نسخه به‌صورت توافق مالی بین مدیران ثبت می‌شود. پس از تأیید مدیر مقصد، مبلغ از بودجه خریدار کم و به بودجه فروشنده اضافه خواهد شد.</div>
+        <div class="form-grid">
+          <div class="field"><label for="playerName">نام بازیکن</label><input id="playerName" placeholder="مثلاً: نام بازیکن"></div>
+          <div class="field"><label for="targetTeam">تیم مقصد / فروشنده</label><select id="targetTeam"></select></div>
+          <div class="field"><label for="offerAmount">مبلغ پیشنهادی (واحد: میلیارد)</label><input id="offerAmount" type="number" min="1" step="1" placeholder="مثلاً 25"></div>
+        </div>
+        <button class="btn" id="sendRequest" style="margin-top:12px">ارسال درخواست</button>
+      </div>
+      <div class="card">
+        <div class="section-head"><h3>درخواست‌های نقل‌وانتقال</h3><span class="muted">درخواست‌های مربوط به شما و درخواست‌های ارسالی</span></div>
+        <div class="requests" id="requestList"></div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-admin">
+      <div class="card">
+        <div class="section-head"><h3>پنل مدیریت Football plus</h3><span class="badge">دسترسی مدیر</span></div>
+        <div id="adminLogin">
+          <div class="notice" style="margin-bottom:13px">ورود آزمایشی مدیر: رمز پیش‌فرض <b>2468</b> است. در این نسخه‌ی آفلاین، رمز امنیت واقعی ندارد و فقط برای نمایش پنل است.</div>
+          <div class="admin-lock">
+            <input id="adminPassword" type="password" placeholder="رمز مدیریت">
+            <button class="btn" id="adminLoginBtn">ورود</button>
+          </div>
+        </div>
+        <div class="admin-content" id="adminContent">
+          <div class="section-head" style="margin-top:16px"><h3>مدیریت نتایج مسابقات</h3><span class="muted">نتایج را وارد و ذخیره کنید</span></div>
+          <div id="adminMatches"></div>
+          <hr style="border:0;border-top:1px solid var(--line);margin:20px 0">
+          <div class="section-head"><h3>مدیریت تیم‌ها و مهلت انتخاب</h3></div>
+          <div class="form-grid">
+            <div class="field"><label>افزایش مهلت انتخاب (ساعت)</label><input id="extendHours" type="number" min="1" placeholder="مثلاً 24"></div>
+            <div class="field"><label>موجودی مدیر انتخاب‌شده (میلیارد)</label><select id="budgetUser"></select></div>
+            <div class="field"><label>مبلغ جدید (میلیارد)</label><input id="budgetAmount" type="number" min="0" placeholder="1500"></div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+            <button class="btn small" id="extendBtn">تمدید مهلت</button>
+            <button class="btn secondary small" id="setBudgetBtn">ثبت بودجه جدید</button>
+            <button class="btn danger small" id="resetBtn">پاک‌کردن اطلاعات این مرورگر</button>
+          </div>
+          <div class="section-head" style="margin-top:20px"><h3>درخواست‌های در انتظار تأیید</h3></div>
+          <div class="requests" id="adminRequests"></div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      Football plus — نسخه‌ی نمایشی آفلاین<br>
+      اطلاعات این نسخه در حافظه‌ی مرورگر ذخیره می‌شود و بین دستگاه‌ها یا کاربران مختلف همگام‌سازی نمی‌شود.
+    </footer>
+  </main>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = "footballPlus_v1";
+      const INITIAL_BUDGET = 1500; // میلیارد
+      const clubs = [
+        { id:"real", name:"رئال مادرید", league:"اسپانیا" },
+        { id:"barca", name:"بارسلونا", league:"اسپانیا" },
+        { id:"atleti", name:"اتلتیکو مادرید", league:"اسپانیا" },
+        { id:"sevilla", name:"سویا", league:"اسپانیا" },
+        { id:"valencia", name:"والنسیا", league:"اسپانیا" },
+        { id:"sociedad", name:"رئال سوسیداد", league:"اسپانیا" },
+        { id:"city", name:"منچسترسیتی", league:"انگلیس" },
+        { id:"arsenal", name:"آرسنال", league:"انگلیس" },
+        { id:"liverpool", name:"لیورپول", league:"انگلیس" },
+        { id:"united", name:"منچستریونایتد", league:"انگلیس" },
+        { id:"chelsea", name:"چلسی", league:"انگلیس" },
+        { id:"tottenham", name:"تاتنهام", league:"انگلیس" },
+        { id:"inter", name:"اینتر", league:"ایتالیا" },
+        { id:"milan", name:"میلان", league:"ایتالیا" },
+        { id:"juve", name:"یوونتوس", league:"ایتالیا" },
+        { id:"napoli", name:"ناپولی", league:"ایتالیا" },
+        { id:"roma", name:"آ.اس. رم", league:"ایتالیا" },
+        { id:"bayern", name:"بایرن مونیخ", league:"آلمان" },
+        { id:"dortmund", name:"بوروسیا دورتموند", league:"آلمان" },
+        { id:"leverkusen", name:"بایر لورکوزن", league:"آلمان" }
+      ];
+      const pairs = [
+        [0,19],[1,18],[2,17],[3,16],[4,15],
+        [5,14],[6,13],[7,12],[8,11],[9,10]
+      ];
+      const $ = id => document.getElementById(id);
+      let state = loadState();
+      let adminUnlocked = false;
+
+      function freshState() {
+        const now = Date.now();
+        return {
+          startedAt: now,
+          deadline: now + 48 * 60 * 60 * 1000,
+          owners: {},
+          budgets: {},
+          matches: pairs.map((p, i) => ({ id:i, home:clubs[p[0]].id, away:clubs[p[1]].id, homeScore:null, awayScore:null })),
+          requests: []
+        };
+      }
+      function loadState() {
+        try {
+          const value = JSON.parse(localStorage.getItem(STORAGE_KEY));
+          if (value && value.owners && value.matches && value.requests) return value;
+        } catch (_) {}
+        const value = freshState();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(value));
+        return value;
+      }
+      function save() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        render();
+      }
+      function esc(value) {
+        return String(value ?? "").replace(/[&<>"']/g, ch => ({
+          "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+        }[ch]));
+      }
+      function currentUser() { return localStorage.getItem("footballPlus_user") || ""; }
+      function clubById(id) { return clubs.find(c => c.id === id); }
+      function ownerOf(teamId) { return state.owners[teamId] || ""; }
+      function getBudget(user) {
+        if (!user) return 0;
+        if (state.budgets[user] == null) state.budgets[user] = INITIAL_BUDGET;
+        return Number(state.budgets[user]) || 0;
+      }
+      function teamOfUser(user) {
+        return clubs.find(c => ownerOf(c.id) === user);
+      }
+      function toast(message) {
+        const box = $("toast");
+        box.textContent = message;
+        box.classList.add("show");
+        setTimeout(() => box.classList.remove("show"), 2600);
+      }
+      function fmt(value) {
+        return new Intl.NumberFormat("fa-IR").format(value);
+      }
+      function deadlinePassed() { return Date.now() >= Number(state.deadline); }
+
+      function renderTeams() {
+        const leagues = ["اسپانیا","انگلیس","ایتالیا","آلمان"];
+        $("teamLists").innerHTML = leagues.map(league => {
+          const list = clubs.filter(c => c.league === league);
+          return `<div class="league-block">
+            <div class="league-title">${league}</div>
+            <div class="team-grid">${list.map(c => {
+              const owner = ownerOf(c.id);
+              const closed = deadlinePassed() && !owner;
+              const myClub = currentUser() && teamOfUser(currentUser())?.id === c.id;
+              const initials = c.name.replace(/[\s‌]/g,"").slice(0,2);
+              return `<div class="team ${owner ? "taken" : ""} ${closed ? "closed crossed" : ""}">
+                <div class="crest">${esc(initials)}</div>
+                <div class="team-info">
+                  <div class="team-name">${esc(c.name)}</div>
+                  <div class="team-owner">${owner ? "مدیر: " + esc(owner) : (closed ? "انتخاب بسته شد" : "آزاد برای انتخاب")}</div>
+                </div>
+                ${owner ? `<span class="check" title="انتخاب شده">${myClub ? "✓" : "✓"}</span>` :
+                  (closed ? `<span class="muted">×</span>` : `<button class="btn small claim" data-id="${c.id}">انتخاب</button>`)}
+              </div>`;
+            }).join("")}</div>
+          </div>`;
+        }).join("");
+        document.querySelectorAll(".claim").forEach(button => {
+          button.addEventListener("click", () => claimTeam(button.dataset.id));
+        });
+        $("teamCount").textContent = fmt(clubs.length);
+        $("takenCount").textContent = fmt(Object.keys(state.owners).length);
+        const myClub = teamOfUser(currentUser());
+        $("myTeam").textContent = myClub ? myClub.name : "—";
+        $("selectionBadge").textContent = deadlinePassed() ? "انتخاب بسته شد" : "انتخاب باز است";
+        $("selectionBadge").className = "badge " + (deadlinePassed() ? "closed" : "open");
+      }
+      function claimTeam(id) {
+        const name = currentUser().trim();
+        if (!name) return toast("اول نام مدیر را در بالای صفحه ثبت کنید.");
+        if (deadlinePassed()) return toast("مهلت انتخاب تیم به پایان رسیده است.");
+        if (teamOfUser(name)) return toast("شما قبلاً یک تیم انتخاب کرده‌اید.");
+        if (ownerOf(id)) return toast("این تیم قبلاً انتخاب شده است.");
+        state.owners[id] = name;
+        getBudget(name);
+        save();
+        toast("تیم با موفقیت به نام شما ثبت شد.");
+      }
+      function renderStandings() {
+        const rows = clubs.map(c => ({
+          club:c, played:0, win:0, draw:0, loss:0, gf:0, ga:0, points:0
+        }));
+        const map = Object.fromEntries(rows.map(r => [r.club.id, r]));
+        state.matches.forEach(m => {
+          if (m.homeScore == null || m.awayScore == null) return;
+          const h = map[m.home], a = map[m.away];
+          if (!h || !a) return;
+          const hs = Number(m.homeScore), as = Number(m.awayScore);
+          h.played++; a.played++; h.gf += hs; h.ga += as; a.gf += as; a.ga += hs;
+          if (hs > as) { h.win++; a.loss++; h.points += 3; }
+          else if (hs < as) { a.win++; h.loss++; a.points += 3; }
+          else { h.draw++; a.draw++; h.points++; a.points++; }
+        });
+        rows.sort((a,b) => b.points-a.points || (b.gf-b.ga)-(a.gf-a.ga) || b.gf-a.gf || a.club.name.localeCompare(b.club.name,"fa"));
+        $("standings").innerHTML = `<table><thead><tr>
+          <th>#</th><th>تیم</th><th>بازی</th><th>برد</th><th>مساوی</th><th>باخت</th><th>تفاضل</th><th>امتیاز</th>
+        </tr></thead><tbody>${rows.map((r,i) => `<tr>
+          <td class="rank">${fmt(i+1)}</td><td>${esc(r.club.name)}</td><td>${fmt(r.played)}</td>
+          <td>${fmt(r.win)}</td><td>${fmt(r.draw)}</td><td>${fmt(r.loss)}</td>
+          <td>${fmt(r.gf-r.ga)}</td><td><b>${fmt(r.points)}</b></td>
+        </tr>`).join("")}</tbody></table>`;
+      }
+      function renderMatches() {
+        const byId = Object.fromEntries(clubs.map(c => [c.id,c]));
+        $("matchesList").innerHTML = state.matches.map((m,i) => {
+          const played = m.homeScore != null && m.awayScore != null;
+          return `<div class="fixture">
+            <div class="fixture-team">${esc(byId[m.home]?.name || "—")}</div>
+            <div class="result">${played ? `${fmt(m.homeScore)} - ${fmt(m.awayScore)}` : "— : —"}</div>
+            <div class="fixture-team">${esc(byId[m.away]?.name || "—")}</div>
+          </div>`;
+        }).join("");
+        $("adminMatches").innerHTML = state.matches.map((m,i) => {
+          const home = byId[m.home], away = byId[m.away];
+          return `<div class="fixture">
+            <div class="fixture-team">${esc(home?.name || "—")}</div>
+            <div style="display:flex;align-items:center;gap:6px;direction:ltr">
+              <input aria-label="گل میزبان" type="number" min="0" data-match="${i}" data-side="home" value="${m.homeScore ?? ""}" style="width:58px;text-align:center;padding:8px">
+              <span>:</span>
+              <input aria-label="گل میهمان" type="number" min="0" data-match="${i}" data-side="away" value="${m.awayScore ?? ""}" style="width:58px;text-align:center;padding:8px">
+              <button class="btn small save-score" data-match="${i}">ثبت</button>
+            </div>
+            <div class="fixture-team">${esc(away?.name || "—")}</div>
+          </div>`;
+        }).join("");
+        document.querySelectorAll(".save-score").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const i = Number(btn.dataset.match);
+            const h = document.querySelector(`[data-match="${i}"][data-side="home"]`).value;
+            const a = document.querySelector(`[data-match="${i}"][data-side="away"]`).value;
+            if (h === "" || a === "" || Number(h) < 0 || Number(a) < 0) return toast("نتیجه‌ی معتبر وارد کنید.");
+            state.matches[i].homeScore = Number(h);
+            state.matches[i].awayScore = Number(a);
+            save();
+            toast("نتیجه‌ی مسابقه ذخیره شد.");
+          });
+        });
+      }
+      function renderTargetOptions() {
+        const owned = clubs.filter(c => ownerOf(c.id) && ownerOf(c.id) !== currentUser());
+        $("targetTeam").innerHTML = `<option value="">انتخاب تیم فروشنده</option>` + owned.map(c =>
+          `<option value="${c.id}">${esc(c.name)} — ${esc(ownerOf(c.id))}</option>`
+        ).join("");
+      }
+      function requestStatusLabel(status) {
+        return status === "approved" ? "تأیید شده" : status === "declined" ? "رد شده" : "در انتظار پاسخ";
+      }
+      function renderRequests() {
+        const user = currentUser();
+        const relevant = state.requests.filter(r => r.from === user || r.to === user);
+        const makeCard = (r, adminMode=false) => {
+          const target = clubById(r.targetTeam);
+          const canRespond = r.to === user && r.status === "pending";
+          return `<div class="request">
+            <div>
+              <div class="request-title">${esc(r.player)} <span class="badge">${requestStatusLabel(r.status)}</span></div>
+              <div class="request-meta">
+                ${esc(r.from)} درخواست خرید از تیم ${esc(target?.name || "نامشخص")} (مدیر: ${esc(r.to)})<br>
+                مبلغ پیشنهادی: ${fmt(r.amount)} میلیارد
+              </div>
+            </div>
+            <div class="request-actions">
+              ${canRespond ? `<button class="btn small approve" data-id="${r.id}">تأیید</button><button class="btn danger small decline" data-id="${r.id}">رد</button>` : ""}
+              ${adminMode && r.status === "pending" ? `<button class="btn secondary small admin-approve" data-id="${r.id}">تأیید مدیر</button><button class="btn danger small admin-decline" data-id="${r.id}">رد</button>` : ""}
+            </div>
+          </div>`;
+        };
+        $("requestList").innerHTML = relevant.length ? relevant.map(r => makeCard(r)).join("") :
+          `<div class="empty">هنوز درخواست نقل‌وانتقالی برای شما ثبت نشده است.</div>`;
+        const pending = state.requests.filter(r => r.status === "pending");
+        $("adminRequests").innerHTML = pending.length ? pending.map(r => makeCard(r,true)).join("") :
+          `<div class="empty">درخواست در انتظار تأیید وجود ندارد.</div>`;
+        document.querySelectorAll(".approve,.admin-approve").forEach(b => b.addEventListener("click", () => resolveRequest(b.dataset.id, true)));
+        document.querySelectorAll(".decline,.admin-decline").forEach(b => b.addEventListener("click", () => resolveRequest(b.dataset.id, false)));
+      }
+      function resolveRequest(id, approve) {
+        const req = state.requests.find(r => r.id === id);
+        if (!req || req.status !== "pending") return;
+        if (approve) {
+          if (getBudget(req.from) < req.amount) return toast("بودجه‌ی خریدار برای این معامله کافی نیست.");
+          state.budgets[req.from] = getBudget(req.from) - req.amount;
+          state.budgets[req.to] = getBudget(req.to) + req.amount;
+          req.status = "approved";
+        } else req.status = "declined";
+        save();
+        toast(approve ? "درخواست تأیید و بودجه‌ها به‌روزرسانی شد." : "درخواست رد شد.");
+      }
+      function renderBudgetUsers() {
+        const users = [...new Set(Object.values(state.owners))];
+        $("budgetUser").innerHTML = `<option value="">انتخاب مدیر</option>` + users.map(u =>
+          `<option value="${esc(u)}">${esc(u)} — ${fmt(getBudget(u))} میلیارد</option>`
+        ).join("");
+      }
+      function render() {
+        $("userName").value = currentUser();
+        renderTeams();
+        renderStandings();
+        renderMatches();
+        renderTargetOptions();
+        renderRequests();
+        renderBudgetUsers();
+      }
+      function tick() {
+        const remaining = Number(state.deadline) - Date.now();
+        if (remaining <= 0) {
+          $("timer").textContent = "پایان مهلت";
+          $("timerNote").textContent = "تیم‌های انتخاب‌نشده بسته و خط‌خورده‌اند";
+          renderTeams();
+          return;
+        }
+        const hours = Math.floor(remaining / 3600000);
+        const mins = Math.floor((remaining % 3600000) / 60000);
+        const secs = Math.floor((remaining % 60000) / 1000);
+        $("timer").textContent = `${String(hours).padStart(2,"0")}:${String(mins).padStart(2,"0")}:${String(secs).padStart(2,"0")}`;
+        $("timerNote").textContent = "مهلت انتخاب تیم فعال است";
+      }
+
+      document.querySelectorAll(".tab").forEach(btn => btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t === btn));
+        document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === "panel-" + btn.dataset.tab));
+      }));
+      $("saveName").addEventListener("click", () => {
+        const name = $("userName").value.trim();
+        if (!name) return toast("لطفاً نام مدیر را وارد کنید.");
+        localStorage.setItem("footballPlus_user", name);
+        getBudget(name);
+        save();
+        toast("نام مدیر ثبت شد.");
+      });
+      $("userName").addEventListener("keydown", e => { if (e.key === "Enter") $("saveName").click(); });
+      $("sendRequest").addEventListener("click", () => {
+        const from = currentUser();
+        const myClub = teamOfUser(from);
+        const player = $("playerName").value.trim();
+        const teamId = $("targetTeam").value;
+        const amount = Number($("offerAmount").value);
+        if (!from || !myClub) return toast("برای ارسال درخواست، ابتدا نام خود را ثبت و تیم انتخاب کنید.");
+        if (!player || !teamId || !Number.isFinite(amount) || amount <= 0) return toast("نام بازیکن، تیم مقصد و مبلغ را کامل کنید.");
+        if (amount > getBudget(from)) return toast("مبلغ پیشنهادی از بودجه‌ی شما بیشتر است.");
+        const to = ownerOf(teamId);
+        if (!to) return toast("این تیم مدیر مشخصی ندارد.");
+        state.requests.unshift({ id:Date.now().toString(36) + Math.random().toString(36).slice(2,6), from, to, targetTeam:teamId, player, amount, status:"pending", createdAt:Date.now() });
+        $("playerName").value = ""; $("offerAmount").value = "";
+        save();
+        toast("درخواست خرید برای مدیر تیم مقصد ارسال شد.");
+      });
+      $("adminLoginBtn").addEventListener("click", () => {
+        if ($("adminPassword").value !== "2468") return toast("رمز مدیریت درست نیست.");
+        adminUnlocked = true;
+        $("adminLogin").style.display = "none";
+        $("adminContent").style.display = "block";
+        toast("به پنل مدیریت خوش آمدید.");
+      });
+      $("adminPassword").addEventListener("keydown", e => { if (e.key === "Enter") $("adminLoginBtn").click(); });
+      $("extendBtn").addEventListener("click", () => {
+        const hours = Number($("extendHours").value);
+        if (!hours || hours < 1) return toast("تعداد ساعت معتبر وارد کنید.");
+        state.deadline = Math.max(Date.now(), Number(state.deadline)) + hours * 3600000;
+        $("extendHours").value = "";
+        save(); tick();
+        toast("مهلت انتخاب تیم تمدید شد.");
+      });
+      $("setBudgetBtn").addEventListener("click", () => {
+        const user = $("budgetUser").value;
+        const amount = Number($("budgetAmount").value);
+        if (!user || !Number.isFinite(amount) || amount < 0) return toast("مدیر و مبلغ معتبر را انتخاب کنید.");
+        state.budgets[user] = amount;
+        $("budgetAmount").value = "";
+        save();
+        toast("بودجه‌ی مدیر به‌روزرسانی شد.");
+      });
+      $("resetBtn").addEventListener("click", () => {
+        if (!confirm("همه‌ی تیم‌ها، نتایج، درخواست‌ها و بودجه‌های ذخیره‌شده در این مرورگر پاک شوند؟")) return;
+        localStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem("footballPlus_user");
+        state = freshState();
+        adminUnlocked = false;
+        $("adminLogin").style.display = "block";
+        $("adminContent").style.display = "none";
+        save(); tick();
+        toast("اطلاعات این مرورگر پاک شد.");
+      });
+
+      window.addEventListener("storage", e => {
+        if (e.key === STORAGE_KEY) { state = loadState(); render(); }
+      });
+      render();
+      tick();
+      setInterval(tick, 1000);
+    })();
+  </script>
+</body>
+</html>
